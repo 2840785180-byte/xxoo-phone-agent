@@ -21,6 +21,19 @@ jobs:
         run: brew install xcodegen
       - name: Expand source package
         run: unzip -q phone-agent-source.zip
+      - name: Fix XcodeGen output path
+        working-directory: phone-agent
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("packaging/build-agent-ipa.sh")
+          text = path.read_text()
+          old = 'xcodegen generate --spec project.yml --project "$PROJECT"'
+          new = 'xcodegen generate --spec project.yml'
+          if old not in text:
+              raise SystemExit("expected XcodeGen command not found")
+          path.write_text(text.replace(old, new))
+          PY
       - name: Build unsigned IPA
         working-directory: phone-agent
         env:
