@@ -7,7 +7,7 @@ on:
       - ".github/workflows/build-hongbin-agent.yml"
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,7 +18,17 @@ jobs:
       - name: Install XcodeGen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: brew install xcodegen
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-release"
+          sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
+          sudo cp "$RUNNER_TEMP/xcodegen-release/xcodegen/bin/xcodegen" /usr/local/bin/xcodegen
+          sudo cp -R "$RUNNER_TEMP/xcodegen-release/xcodegen/share/xcodegen/SettingPresets" /usr/local/share/xcodegen/
+          sudo chmod +x /usr/local/bin/xcodegen
+          /usr/local/bin/xcodegen --version
       - name: Expand source package
         run: unzip -q phone-agent-source.zip
       - name: Fix XcodeGen output path
@@ -34,6 +44,30 @@ jobs:
               raise SystemExit("expected XcodeGen command not found")
           path.write_text(text.replace(old, new))
           PY
+      - name: Reorder Swift package manifest sections
+        working-directory: phone-agent
+        run: |
+          python3 - <<'PY2'
+          from pathlib import Path
+          import re
+
+          path = Path("Package.swift")
+          text = path.read_text()
+          dependencies = re.search(
+              r"(?ms)^    dependencies: \[.*?^    \],\n", text
+          )
+          products = re.search(
+              r"(?ms)^    products: \[.*?^    \],\n", text
+          )
+          if dependencies is None or products is None:
+              raise SystemExit("expected dependencies and products blocks not found")
+          if dependencies.start() < products.start():
+              block = dependencies.group(0)
+              text = text[:dependencies.start()] + text[dependencies.end():]
+              products_start = text.index(products.group(0))
+              text = text[:products_start] + block + text[products_start:]
+              path.write_text(text)
+          PY2
       - name: Build unsigned IPA
         working-directory: phone-agent
         env:
