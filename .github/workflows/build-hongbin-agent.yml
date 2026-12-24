@@ -1,0 +1,46 @@
+name: Build Hongbin Agent IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "phone-agent-source.zip"
+      - ".github/workflows/build-hongbin-agent.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "15.4"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Expand source package
+        run: unzip -q phone-agent-source.zip
+      - name: Build unsigned IPA
+        working-directory: phone-agent
+        env:
+          SWIFT_DETERMINISTIC_HASHING: "1"
+          HONGBIN_CLOUD_BASE_URL: ${{ secrets.HONGBIN_CLOUD_BASE_URL }}
+          HONGBIN_AUTO_ENROLL_KEY: ${{ secrets.HONGBIN_AUTO_ENROLL_KEY }}
+        run: bash packaging/build-agent-ipa.sh
+      - name: Verify IPA
+        working-directory: phone-agent
+        run: |
+          test -f build/HongbinAgent-unsigned.ipa
+          unzip -t build/HongbinAgent-unsigned.ipa
+          unzip -l build/HongbinAgent-unsigned.ipa | sed -n '1,80p'
+          test -f build/stage/Payload/HongbinAgent.app/Info.plist
+          test -f build/stage/Payload/HongbinAgent.app/HongbinAgent
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: hongbin-agent-ipa
+          path: |
+            phone-agent/build/HongbinAgent-unsigned.ipa
+            phone-agent/build/build-info.json
+          if-no-files-found: error
