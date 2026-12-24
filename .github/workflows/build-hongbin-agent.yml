@@ -134,6 +134,11 @@ jobs:
               "WDAMediaBridgeError.classify(error)",
               2,
           )
+          replace_once(
+              "Sources/HongbinAgentCore/DeviceDisplayProfile.swift",
+              "        let identifier = withUnsafePointer(to: &systemInfo.machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: MemoryLayout.size(ofValue: systemInfo.machine)\n            ) {",
+              "        var machine = systemInfo.machine\n        let machineSize = MemoryLayout.size(ofValue: machine)\n        let identifier = withUnsafePointer(to: &machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: machineSize\n            ) {",
+          )
           PY3
       - name: Build unsigned IPA
         working-directory: phone-agent
