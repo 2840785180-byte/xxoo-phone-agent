@@ -68,6 +68,73 @@ jobs:
               text = before + products.group(0) + between + dependencies.group(0) + after
               path.write_text(text)
           PY2
+      - name: Fix Swift source compile errors
+        working-directory: phone-agent
+        run: |
+          python3 - <<'PY3'
+          from pathlib import Path
+          import re
+
+          def replace_once(path, old, new):
+              file_path = Path(path)
+              text = file_path.read_text()
+              if old not in text:
+                  raise SystemExit(f"snippet not found in {path}: {old[:60]!r}")
+              file_path.write_text(text.replace(old, new, 1))
+
+          def replace_all(path, old, new, expected):
+              file_path = Path(path)
+              text = file_path.read_text()
+              count = text.count(old)
+              if count != expected:
+                  raise SystemExit(
+                      f"expected {expected} occurrences in {path}, found {count}"
+                  )
+              file_path.write_text(text.replace(old, new))
+
+          replace_once(
+              "Sources/HongbinAgentCore/AgentUpdate.swift",
+              "&& isAllDigits(part) {",
+              "&& isAllDigits(String(part)) {",
+          )
+
+          update_path = Path("Sources/HongbinAgentCore/AgentUpdate.swift")
+          updated_text, count = re.subn(
+              r"let components = URLComponents\(\s*string: raw,\s*resolvingAgainstBaseURL: false\s*\),",
+              "let components = URLComponents(string: raw),",
+              update_path.read_text(),
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("expected URLComponents initializer not found")
+          update_path.write_text(updated_text)
+
+          replace_once(
+              "Sources/HongbinAgentCore/CloudLeaseAuthorization.swift",
+              "        case .heartbeatAcknowledged,\n             .fileStatusAcknowledged,",
+              "        case .heartbeatAcknowledged,\n             .fileStatusAcknowledged,\n             .publishTask,\n             .publishCancel,\n             .publishStatus,\n             .publishTaskStatus,",
+          )
+
+          replace_once(
+              "Sources/HongbinAgentCore/HBF1.swift",
+              "        return HBF1Header(\n            transferID: transferID,",
+              "        return try HBF1Header(\n            transferID: transferID,",
+          )
+
+          replace_all(
+              "Sources/HongbinAgentCore/PublishTask.swift",
+              "        try validateIdentity(",
+              "        try await validateIdentity(",
+              3,
+          )
+
+          replace_all(
+              "Sources/HongbinAgentCore/WDAMediaBridge.swift",
+              "Self.classify(error)",
+              "WDAMediaBridgeError.classify(error)",
+              2,
+          )
+          PY3
       - name: Build unsigned IPA
         working-directory: phone-agent
         env:
