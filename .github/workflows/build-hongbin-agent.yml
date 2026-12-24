@@ -139,6 +139,12 @@ jobs:
               "        let identifier = withUnsafePointer(to: &systemInfo.machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: MemoryLayout.size(ofValue: systemInfo.machine)\n            ) {",
               "        var machine = systemInfo.machine\n        let machineSize = MemoryLayout.size(ofValue: machine)\n        let identifier = withUnsafePointer(to: &machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: machineSize\n            ) {",
           )
+          replace_all(
+              "Sources/HongbinAgentApp/AgentAppModel.swift",
+              "try api.loadStoredCredential()",
+              "try await api.loadStoredCredential()",
+              2,
+          )
           PY3
       - name: Build unsigned IPA
         working-directory: phone-agent
