@@ -16,6 +16,8 @@ jobs:
         with:
           xcode-version: "16.4"
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install xcodegen
       - name: Expand source package
         run: unzip -q phone-agent-source.zip
