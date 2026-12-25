@@ -1,100 +1,110 @@
-name: Build Hongbin Agent Runtime Dylib
+name: Test And Build xxoo Phone Candidate
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "phone-agent-source.zip"
-      - ".github/workflows/build-hongbin-agent.yml"
+      - phone-agent-source.zip
+      - wda-base.ipa
+      - .github/workflows/build-hongbin-agent.yml
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "16.4"
-
+          xcode-version: '16.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
       - name: Install XcodeGen
         env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           set -euo pipefail
-          curl -fsSL \
-            -o "$RUNNER_TEMP/xcodegen.zip" \
-            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-release"
           sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
           sudo cp "$RUNNER_TEMP/xcodegen-release/xcodegen/bin/xcodegen" /usr/local/bin/xcodegen
           sudo cp -R "$RUNNER_TEMP/xcodegen-release/xcodegen/share/xcodegen/SettingPresets" /usr/local/share/xcodegen/
           sudo chmod +x /usr/local/bin/xcodegen
-          /usr/local/bin/xcodegen --version
-
-      - name: Expand source package
+      - name: Expand source
         run: unzip -q phone-agent-source.zip
-
-      - name: Generate runtime Xcode project
-        working-directory: phone-agent
-        run: xcodegen generate --spec project.yml
-
-      - name: Resolve Swift packages
+      - name: Phone contract and archive tests
         working-directory: phone-agent
         run: |
           set -euo pipefail
-          xcodebuild -resolvePackageDependencies \
-            -project HongbinAgent.xcodeproj \
-            -scheme HongbinAgentRuntime \
-            -clonedSourcePackagesDirPath "$PWD/.build/spm"
-
-      - name: Build iOS runtime framework
+          node tools/verify_contract.mjs
+          node --test packaging/test/cloud-assembly.test.mjs
+      - name: Compile and run Swift XCTest
+        working-directory: phone-agent
+        run: |
+          set -euo pipefail
+          swift test --jobs 3 2>&1 | tee swift-tests.log
+      - name: Build iOS app and embedded runtime
         working-directory: phone-agent
         env:
-          SWIFT_DETERMINISTIC_HASHING: "1"
+          HONGBIN_CLOUD_BASE_URL: ${{ secrets.HONGBIN_CLOUD_BASE_URL }}
+          HONGBIN_AUTO_ENROLL_KEY: ${{ secrets.HONGBIN_AUTO_ENROLL_KEY }}
         run: |
           set -euo pipefail
-          xcodebuild \
-            -project HongbinAgent.xcodeproj \
-            -scheme HongbinAgentRuntime \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination "generic/platform=iOS" \
-            -derivedDataPath "$PWD/.build/derived-data" \
-            ARCHS=arm64 \
-            ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="" \
-            build
-
-      - name: Verify and prepare embedded runtime dylib
+          test -n "$HONGBIN_CLOUD_BASE_URL"
+          test -n "$HONGBIN_AUTO_ENROLL_KEY"
+          xcodegen generate --spec project.yml
+          for SCHEME in HongbinAgentRuntime HongbinAgent; do
+            xcodebuild -project HongbinAgent.xcodeproj -scheme "$SCHEME" \
+              -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+              -derivedDataPath "$PWD/.build/derived-data" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+              HONGBIN_CLOUD_BASE_URL="$HONGBIN_CLOUD_BASE_URL" \
+              HONGBIN_AUTO_ENROLL_KEY="$HONGBIN_AUTO_ENROLL_KEY" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
+              CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM='' build > "build-$SCHEME.log" 2>&1 \
+              || { tail -n 100 "build-$SCHEME.log"; exit 1; }
+          done
+          FW='.build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework'
+          nm -gU "$FW/HongbinAgentRuntime" > runtime-symbols.txt
+          grep -q '_HongbinAgentStart' runtime-symbols.txt
+          otool -L "$FW/HongbinAgentRuntime" > runtime-libraries.txt
+      - name: Assemble IPA preserving original WDA authorization
         working-directory: phone-agent
+        env:
+          HONGBIN_CLOUD_BASE_URL: ${{ secrets.HONGBIN_CLOUD_BASE_URL }}
+          HONGBIN_AUTO_ENROLL_KEY: ${{ secrets.HONGBIN_AUTO_ENROLL_KEY }}
         run: |
           set -euo pipefail
-          FW=".build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework"
-          test -f "$FW/HongbinAgentRuntime"
-          test -f "$FW/Info.plist"
-          file "$FW/HongbinAgentRuntime"
-          nm -gU "$FW/HongbinAgentRuntime" > "$RUNNER_TEMP/hongbin-agent-runtime-nm.txt"
-          grep -q '_HongbinAgentStart' "$RUNNER_TEMP/hongbin-agent-runtime-nm.txt"
-          install_name_tool -id '@executable_path/hhhhsd.dylib' "$FW/HongbinAgentRuntime"
-          mkdir -p build/runtime
-          cp "$FW/HongbinAgentRuntime" build/runtime/hhhhsd.dylib
-          cp -R "$FW" build/runtime/HongbinAgentRuntime.framework
-          otool -L build/runtime/hhhhsd.dylib | sed -n '1,60p'
-          shasum -a 256 build/runtime/hhhhsd.dylib | tee build/runtime/sha256.txt
-
-      - name: Upload runtime dylib
+          printf '%s' "$HONGBIN_AUTO_ENROLL_KEY" > "$RUNNER_TEMP/enrollment-key.txt"
+          mkdir -p build
+          FW='.build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework'
+          node packaging/assemble-cloud-wda.mjs --base ../wda-base.ipa \
+            --runtime "$FW/HongbinAgentRuntime" --runtime-info "$FW/Info.plist" \
+            --cloud-url "$HONGBIN_CLOUD_BASE_URL" --key-file "$RUNNER_TEMP/enrollment-key.txt" \
+            --out build/xxoo-phone-candidate.ipa > build/assembly-report.log
+          unzip -t build/xxoo-phone-candidate.ipa
+          shasum -a 256 build/xxoo-phone-candidate.ipa > build/sha256.txt
+      - name: Upload candidate and test evidence
         uses: actions/upload-artifact@v4
         with:
-          name: hongbin-agent-runtime-dylib
+          name: xxoo-phone-candidate
           path: |
-            phone-agent/build/runtime/hhhhsd.dylib
-            phone-agent/build/runtime/sha256.txt
-            phone-agent/.build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework/Info.plist
+            phone-agent/build/xxoo-phone-candidate.ipa
+            phone-agent/build/xxoo-phone-candidate.ipa.json
+            phone-agent/build/sha256.txt
+            phone-agent/swift-tests.log
+            phone-agent/runtime-libraries.txt
           if-no-files-found: error
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xxoo-phone-build-failure
+          path: |
+            phone-agent/swift-tests.log
+            phone-agent/build-HongbinAgentRuntime.log
+            phone-agent/build-HongbinAgent.log
+          if-no-files-found: ignore
