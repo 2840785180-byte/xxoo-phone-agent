@@ -1,20 +1,24 @@
-name: Build Hongbin Agent IPA
+name: Build Hongbin Agent Runtime Dylib
+
 on:
   workflow_dispatch:
   push:
     paths:
       - "phone-agent-source.zip"
       - ".github/workflows/build-hongbin-agent.yml"
+
 jobs:
   build:
     runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: "16.4"
+
       - name: Install XcodeGen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -29,143 +33,67 @@ jobs:
           sudo cp -R "$RUNNER_TEMP/xcodegen-release/xcodegen/share/xcodegen/SettingPresets" /usr/local/share/xcodegen/
           sudo chmod +x /usr/local/bin/xcodegen
           /usr/local/bin/xcodegen --version
+
       - name: Expand source package
         run: unzip -q phone-agent-source.zip
-      - name: Fix XcodeGen output path
+
+      - name: Generate runtime Xcode project
+        working-directory: phone-agent
+        run: xcodegen generate --spec project.yml
+
+      - name: Resolve Swift packages
         working-directory: phone-agent
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("packaging/build-agent-ipa.sh")
-          text = path.read_text()
-          old = 'xcodegen generate --spec project.yml --project "$PROJECT"'
-          new = 'xcodegen generate --spec project.yml'
-          if old not in text:
-              raise SystemExit("expected XcodeGen command not found")
-          path.write_text(text.replace(old, new))
-          PY
-      - name: Reorder Swift package manifest sections
-        working-directory: phone-agent
-        run: |
-          python3 - <<'PY2'
-          from pathlib import Path
-          import re
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies \
+            -project HongbinAgent.xcodeproj \
+            -scheme HongbinAgentRuntime \
+            -clonedSourcePackagesDirPath "$PWD/.build/spm"
 
-          path = Path("Package.swift")
-          text = path.read_text()
-          dependencies = re.search(
-              r"(?ms)^    dependencies: \[.*?^    \],\n", text
-          )
-          products = re.search(
-              r"(?ms)^    products: \[.*?^    \],\n", text
-          )
-          if dependencies is None or products is None:
-              raise SystemExit("expected dependencies and products blocks not found")
-          if dependencies.start() < products.start():
-              before = text[:dependencies.start()]
-              between = text[dependencies.end():products.start()]
-              after = text[products.end():]
-              text = before + products.group(0) + between + dependencies.group(0) + after
-              path.write_text(text)
-          PY2
-      - name: Fix Swift source compile errors
-        working-directory: phone-agent
-        run: |
-          python3 - <<'PY3'
-          from pathlib import Path
-          import re
-
-          def replace_once(path, old, new):
-              file_path = Path(path)
-              text = file_path.read_text()
-              if old not in text:
-                  raise SystemExit(f"snippet not found in {path}: {old[:60]!r}")
-              file_path.write_text(text.replace(old, new, 1))
-
-          def replace_all(path, old, new, expected):
-              file_path = Path(path)
-              text = file_path.read_text()
-              count = text.count(old)
-              if count != expected:
-                  raise SystemExit(
-                      f"expected {expected} occurrences in {path}, found {count}"
-                  )
-              file_path.write_text(text.replace(old, new))
-
-          replace_once(
-              "Sources/HongbinAgentCore/AgentUpdate.swift",
-              "&& isAllDigits(part) {",
-              "&& isAllDigits(String(part)) {",
-          )
-
-          update_path = Path("Sources/HongbinAgentCore/AgentUpdate.swift")
-          updated_text, count = re.subn(
-              r"let components = URLComponents\(\s*string: raw,\s*resolvingAgainstBaseURL: false\s*\),",
-              "let components = URLComponents(string: raw),",
-              update_path.read_text(),
-              count=1,
-          )
-          if count != 1:
-              raise SystemExit("expected URLComponents initializer not found")
-          update_path.write_text(updated_text)
-
-          replace_once(
-              "Sources/HongbinAgentCore/CloudLeaseAuthorization.swift",
-              "        case .heartbeatAcknowledged,\n             .fileStatusAcknowledged,",
-              "        case .heartbeatAcknowledged,\n             .fileStatusAcknowledged,\n             .publishTask,\n             .publishCancel,\n             .publishStatus,\n             .publishTaskStatus,",
-          )
-
-          replace_once(
-              "Sources/HongbinAgentCore/HBF1.swift",
-              "        return HBF1Header(\n            transferID: transferID,",
-              "        return try HBF1Header(\n            transferID: transferID,",
-          )
-
-          replace_all(
-              "Sources/HongbinAgentCore/PublishTask.swift",
-              "        try validateIdentity(",
-              "        try await validateIdentity(",
-              3,
-          )
-
-          replace_all(
-              "Sources/HongbinAgentCore/WDAMediaBridge.swift",
-              "Self.classify(error)",
-              "WDAMediaBridgeError.classify(error)",
-              2,
-          )
-          replace_once(
-              "Sources/HongbinAgentCore/DeviceDisplayProfile.swift",
-              "        let identifier = withUnsafePointer(to: &systemInfo.machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: MemoryLayout.size(ofValue: systemInfo.machine)\n            ) {",
-              "        var machine = systemInfo.machine\n        let machineSize = MemoryLayout.size(ofValue: machine)\n        let identifier = withUnsafePointer(to: &machine) {\n            $0.withMemoryRebound(\n                to: CChar.self,\n                capacity: machineSize\n            ) {",
-          )
-          replace_all(
-              "Sources/HongbinAgentApp/AgentAppModel.swift",
-              "try api.loadStoredCredential()",
-              "try await api.loadStoredCredential()",
-              2,
-          )
-          PY3
-      - name: Build unsigned IPA
+      - name: Build iOS runtime framework
         working-directory: phone-agent
         env:
           SWIFT_DETERMINISTIC_HASHING: "1"
-          HONGBIN_CLOUD_BASE_URL: ${{ secrets.HONGBIN_CLOUD_BASE_URL }}
-          HONGBIN_AUTO_ENROLL_KEY: ${{ secrets.HONGBIN_AUTO_ENROLL_KEY }}
-        run: bash packaging/build-agent-ipa.sh
-      - name: Verify IPA
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project HongbinAgent.xcodeproj \
+            -scheme HongbinAgentRuntime \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$PWD/.build/derived-data" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Verify and prepare embedded runtime dylib
         working-directory: phone-agent
         run: |
-          test -f build/HongbinAgent-unsigned.ipa
-          unzip -t build/HongbinAgent-unsigned.ipa
-          unzip -l build/HongbinAgent-unsigned.ipa | sed -n '1,80p'
-          test -f build/stage/Payload/HongbinAgent.app/Info.plist
-          test -f build/stage/Payload/HongbinAgent.app/HongbinAgent
-      - name: Upload IPA
+          set -euo pipefail
+          FW=".build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework"
+          test -f "$FW/HongbinAgentRuntime"
+          test -f "$FW/Info.plist"
+          file "$FW/HongbinAgentRuntime"
+          nm -gU "$FW/HongbinAgentRuntime" | grep -q '_HongbinAgentStart'
+          install_name_tool -id '@executable_path/hhhsd.dylib' "$FW/HongbinAgentRuntime"
+          mkdir -p build/runtime
+          cp "$FW/HongbinAgentRuntime" build/runtime/hhhsd.dylib
+          cp -R "$FW" build/runtime/HongbinAgentRuntime.framework
+          otool -L build/runtime/hhhsd.dylib | sed -n '1,60p'
+          shasum -a 256 build/runtime/hhhsd.dylib | tee build/runtime/sha256.txt
+
+      - name: Upload runtime dylib
         uses: actions/upload-artifact@v4
         with:
-          name: hongbin-agent-ipa
+          name: hongbin-agent-runtime-dylib
           path: |
-            phone-agent/build/HongbinAgent-unsigned.ipa
-            phone-agent/build/build-info.json
+            phone-agent/build/runtime/hhhsd.dylib
+            phone-agent/build/runtime/sha256.txt
+            phone-agent/.build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework/Info.plist
           if-no-files-found: error
