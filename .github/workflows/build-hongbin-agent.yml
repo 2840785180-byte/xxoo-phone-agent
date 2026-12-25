@@ -80,20 +80,21 @@ jobs:
           test -f "$FW/HongbinAgentRuntime"
           test -f "$FW/Info.plist"
           file "$FW/HongbinAgentRuntime"
-          nm -gU "$FW/HongbinAgentRuntime" | grep -q '_HongbinAgentStart'
-          install_name_tool -id '@executable_path/hhhsd.dylib' "$FW/HongbinAgentRuntime"
+          nm -gU "$FW/HongbinAgentRuntime" > "$RUNNER_TEMP/hongbin-agent-runtime-nm.txt"
+          grep -q '_HongbinAgentStart' "$RUNNER_TEMP/hongbin-agent-runtime-nm.txt"
+          install_name_tool -id '@executable_path/hhhhsd.dylib' "$FW/HongbinAgentRuntime"
           mkdir -p build/runtime
-          cp "$FW/HongbinAgentRuntime" build/runtime/hhhsd.dylib
+          cp "$FW/HongbinAgentRuntime" build/runtime/hhhhsd.dylib
           cp -R "$FW" build/runtime/HongbinAgentRuntime.framework
-          otool -L build/runtime/hhhsd.dylib | sed -n '1,60p'
-          shasum -a 256 build/runtime/hhhsd.dylib | tee build/runtime/sha256.txt
+          otool -L build/runtime/hhhhsd.dylib | sed -n '1,60p'
+          shasum -a 256 build/runtime/hhhhsd.dylib | tee build/runtime/sha256.txt
 
       - name: Upload runtime dylib
         uses: actions/upload-artifact@v4
         with:
           name: hongbin-agent-runtime-dylib
           path: |
-            phone-agent/build/runtime/hhhsd.dylib
+            phone-agent/build/runtime/hhhhsd.dylib
             phone-agent/build/runtime/sha256.txt
             phone-agent/.build/derived-data/Build/Products/Release-iphoneos/HongbinAgentRuntime.framework/Info.plist
           if-no-files-found: error
