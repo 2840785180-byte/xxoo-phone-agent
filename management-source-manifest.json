@@ -1,0 +1,263 @@
+{
+  "source_files": 64,
+  "sha256": "d8c2198e77200ea828d91fca0cfd0bbf0f69b1088362d2d7ecfc12d0e8ac0520",
+  "includes_credentials": false,
+  "files": [
+    {
+      "path": "phone-agent/Package.swift",
+      "sha256": "a038ddb36bcf464b2a4dc65311b3d51fe3ed66983a5d3ace41899f53c0dcc22c"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentApp/AgentAppModel.swift",
+      "sha256": "4d2d961b54e55ac9382c0c81d0054fbbc6226829278a8ed9dd4f60ff593847bc"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentApp/AgentRootView.swift",
+      "sha256": "116f2ad11c20bb7c9e2f8ecefe551a462cdf38b245b7bb978de3693ce68c453a"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentApp/HongbinAgentApp.swift",
+      "sha256": "bae07e0f99e333c1c52ea9ec8653f74a2380b0a7f04ab9fbb82ef1eb4a317f76"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentApp/Info.plist",
+      "sha256": "54b3f86c41337ecc52610fee7d17c6520f66841c4da7221059e0839e85368fc7"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/AgentModePolicy.swift",
+      "sha256": "4e843c6b08e68cc6d6d565a840994f7ba6bd1dcad456870bccc8b4dda16e3de2"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/AgentReconnectPolicy.swift",
+      "sha256": "4ef59b25d17bb41836bc7f906e1e60341cbaf9efc9c06a4fd5508165eda092b4"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/AgentReportingPolicy.swift",
+      "sha256": "45a62ef769c550906aa590e0d9cc358ba33caf0c530d5b0cf84a7475e19545ac"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/AgentTransport.swift",
+      "sha256": "8928294eb9723b4290bb53df12a8ed626ed5699bc9cb109d7607b1ccde0ead69"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/AgentUpdate.swift",
+      "sha256": "e110eded267139af5a42a28d85b07b0f5a16959f1157a1bee282283e09762ac1"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/Authorization.swift",
+      "sha256": "02a60cee672fbcf23a25d40a1d79dfdc6c4b5fe00d062e99eab564912de71063"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudAPI.swift",
+      "sha256": "e6960bf76ca81888cadb20c16da23c4278e843efc4d2955eae0a3023185286d4"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudEvents.swift",
+      "sha256": "b93faaaeab8271045a7ca6a06d5beff997973b4856c3116059b799d1a61f68c5"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudLeaseAuthorization.swift",
+      "sha256": "4954468a9741ebb2fe99fa199951f73b4c3cee7eb983e8f01c08d89738332254"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudMediaCoordinator.swift",
+      "sha256": "692c67582f352955264abf4a962d23a42624a9fc14b4db5071c2a1deb0515fee"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudMessageRouter.swift",
+      "sha256": "3892c854469fa0b489c3e173d3f9fead9ec96cf82aaa74e0e9d0db7efd9fbd93"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudOperationDispatcher.swift",
+      "sha256": "6770fa773eeee418bb9ef89e4bf463033142b050d669934c3456fa69a9def5fa"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CloudSocket.swift",
+      "sha256": "b28f8a3cb83702167ce8b99b2ac7949bca717b7aecc68dff9be4975d42e9489f"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/CredentialStore.swift",
+      "sha256": "ae9b102e49bea31b556d59601d61486110c2cb3cbcb2ed4909cc025a4cf5722e"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/DeviceDisplayProfile.swift",
+      "sha256": "aa7f9b3b07ab098ee3257cdf0f2cb6ce61d60231de078bcbff481fc822f4e4fe"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/DeviceIdentity.swift",
+      "sha256": "52868cb38e382a255adee5021ff1089e281062c67d430312d2f8b96994791a5a"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/DeviceNetworkAddress.swift",
+      "sha256": "5ba0a639f8a2f56d441ed9f3efbc49fded35d21a0060308b8928848628540f5c"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/Errors.swift",
+      "sha256": "f4f4bf005679572bdcd59dc99a4ef24fd50c258629337946810f2d099cdc7a2c"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/HBF1.swift",
+      "sha256": "f3367e3af7e1c56f5ff35a5ac540e362772fb854e4f45f6da69cdb540afdd13e"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/HBM1.swift",
+      "sha256": "03894b224629143a5cd400cffd10db4c8fed8187ac4abe54bbaf5fe09472a6c7"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/InstalledAppInventory.swift",
+      "sha256": "5f24129cc7a0d4c3934aea029cd7efb389b9588fe8ae03f750d1b20c477290ac"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/PathSafety.swift",
+      "sha256": "7d9af5d9918b16a9afb9b1313f6b0b61f80e7410a2147b87b5d89ad0af4d238d"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/PhotoLibraryImporter.swift",
+      "sha256": "146b50b85a66f037ee7302d1f72281c2d68923b053941a79ab882157b3ea9c40"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/ProtocolMessages.swift",
+      "sha256": "b6341d317d32bee50020863105b71ed8800a903f7369a235c09232be811bfa37"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/PublishTask.swift",
+      "sha256": "0b1c75979d0075d290c29fceab6cb39f365b2211b303d3fe4ade3b809a46cfb8"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/StarscreamAgentTransport.swift",
+      "sha256": "3e0842e8394f6efbab5f84661b38935dcebdb68f87f3deb98bc2d9582efa4a26"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/TransferManager.swift",
+      "sha256": "e471086377c195ca215e666734e784cb6045472e562ff42bcefac9b7ce903e92"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/TransferManifest.swift",
+      "sha256": "e0d941aff51d703031ec766645c1fce3529c7fa2329bb2b819a3ae714288eff8"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/TransferStore.swift",
+      "sha256": "c0d0877e8f384861bd035cdd641be55045b6b1ea7d02aa47500afff86601d700"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/WDAControlBridge.swift",
+      "sha256": "b06f3e32e26da750fa55af73134027ce8289cda0147c724b55d47cbe9dbacfea"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/WDAInstalledAppInventory.swift",
+      "sha256": "6188e7bd8c0bafe1002e30f28b0a4008a21c49eb86c876b7758f56b67d645839"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/WDAMJPEGStream.swift",
+      "sha256": "ccb5e76e50cbac8c2807982c20a59dee709d50af26c430a90035e743ca55880e"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/WDAMediaBridge.swift",
+      "sha256": "4dc133287c65e986aa090b9bfdae6f84a68ee754465b00b9612b16774307493a"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentCore/WDAPublishWorkflow.swift",
+      "sha256": "798dca9b87427279f865fe2b82fc925f6106032a411472a214e1f20bd467ee13"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentRuntime/HongbinAgentRuntimeBootstrap.m",
+      "sha256": "4eabe44d37fdea524aeb53a27556e1035bd783a5330732dbedd4ed5d6a37f1cc"
+    },
+    {
+      "path": "phone-agent/Sources/HongbinAgentRuntime/HongbinAgentRuntimeBootstrap.swift",
+      "sha256": "80493eed486087791f9c229e01a4f2023519d1b56c06b32d9b366080b263f223"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/AccessPhotoPolicyTests.swift",
+      "sha256": "06095bfcc22a8c6791534570e7797d9003f0853d995c9d48bea68fbc43fb0c1c"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/AgentModePolicyTests.swift",
+      "sha256": "5e1516844e8a5492722e9c07bcbc6a76204d92e046f7aea6efa6ad427c2557fc"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/AgentReconnectPolicyTests.swift",
+      "sha256": "2c6b223183a76eb0f85ab885136907e9970b0161474cd752734efffb6edb4047"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/AgentReportingTests.swift",
+      "sha256": "dec96366c8d4f2c76df87b4cf75094e95072f7f095eac4c5f040cfcbc798275b"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/AgentUpdateTests.swift",
+      "sha256": "4b7452780b12448b30e8d54405540670b6e727b961051c61a94f41ca248ee6a1"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/CloudAPITests.swift",
+      "sha256": "09615d5fe5327c11f79c24a14deaf61151e7f7c3a87b6f5a3a77be85f503b540"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/CloudEventsAndLeaseTests.swift",
+      "sha256": "91c2b7b2fb20efe4e36dc597b1eefb5929ed8ab470d5a4482f56b0a57a2369e9"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/CloudMediaCoordinatorTests.swift",
+      "sha256": "1a6154f650a8014e373315b5a9cd7c72c42a99a6ada5e1a4abd78baa164abd8b"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/CloudOperationDispatcherTests.swift",
+      "sha256": "47665e4e6a69a01cf4cc036f43daa5b053eb8f6487327d0676701d96357cbc3a"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/CloudSocketTests.swift",
+      "sha256": "611916100c8df6b62b460f06fdc934d1ba4d47fe845502a7c1d4bf449836e3bd"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/DeviceDisplayProfileTests.swift",
+      "sha256": "5788275733814b0f59d5ae560df8b221369be8a4d094c26b4ca82121839d746c"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/HBF1AndProtocolTests.swift",
+      "sha256": "bc353bcd783e6ee97f44b0f1e24114980b4c016cc0e1fef4548a1b87dd776384"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/HBM1AndWDAMediaBridgeTests.swift",
+      "sha256": "1ff9a8535e5ab304c71f3db08ad08a8be0850aa34c5e6e2b1bf9a430fe47a91e"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/PhotosReceiptProtocolTests.swift",
+      "sha256": "fc88753c8ffb38fb6996f456e275c7860d5bce414cf1889bcc03b2ce7e40d89c"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/PublishTaskTests.swift",
+      "sha256": "318f7743ef82c45291456322a97efa56acafd058e221561cf9034c36a4e588f8"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/TestSupport.swift",
+      "sha256": "5848d02ccf7b9e1a9cf2c3cc20950b994814e6f9930c33744d2d15d5f113aef3"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/TransferLifecycleTests.swift",
+      "sha256": "b25360b0686389fa807547a01d8629fea6067aa2eecaa67369f9a694b3163a18"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/TransferManifestRangeTests.swift",
+      "sha256": "8ac44380201d0278c544f73f92e0b8368ec2e40a5331c279c5ebb145c5f44cf1"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/WDAControlBridgeTests.swift",
+      "sha256": "e23c144f09079293c2e0e6021c5716bd3119d3d37be8f1d2ffd3798b79d2cb74"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/WDAInstalledAppInventoryTests.swift",
+      "sha256": "bff32b714552d18079c1fa3af74135c68216ccf325d504464f805cbd12610c2b"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/WDAMJPEGStreamTests.swift",
+      "sha256": "92e86e46e4024d0c9d9bf2deb77077c3abd560b17e3e9dacc30f20d343432ea7"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/WDAPublishWorkflowTests.swift",
+      "sha256": "dc0f96c644c48f37f8e40ee117994d6e438700a8d891b53b70c25054bb4227dc"
+    },
+    {
+      "path": "phone-agent/project.yml",
+      "sha256": "c85bf36556529b0c27b26e8698960a151915c907935effee77c7d6974ddaf5d5"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+name: Build standalone xxoo management Agent
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - management-agent-source.zip
+      - .github/workflows/build-standalone-agent.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16.4'
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-release"
+          sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
+          sudo cp "$RUNNER_TEMP/xcodegen-release/xcodegen/bin/xcodegen" /usr/local/bin/xcodegen
+          sudo cp -R "$RUNNER_TEMP/xcodegen-release/xcodegen/share/xcodegen/SettingPresets" /usr/local/share/xcodegen/
+          sudo chmod +x /usr/local/bin/xcodegen
+      - name: Expand management source
+        run: unzip -q management-agent-source.zip
+      - name: Test Agent core
+        working-directory: phone-agent
+        run: |
+          set -euo pipefail
+          swift test --jobs 3 2>&1 | tee swift-tests.log
+      - name: Build ordinary iOS application
+        working-directory: phone-agent
+        run: |
+          set -euo pipefail
+          xcodegen generate --spec project.yml
+          xcodebuild -project HongbinAgent.xcodeproj -scheme HongbinAgent \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/.build/derived-data" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            HONGBIN_CLOUD_BASE_URL='https://xxoo-cloud-free.2840785180.workers.dev' \
+            HONGBIN_AUTO_ENROLL_KEY='REPLACE_WITH_LOCAL_ONE_TIME_BOOTSTRAP' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM='' build > build-standalone.log 2>&1 \
+            || { tail -n 100 build-standalone.log; exit 1; }
+      - name: Package unsigned management application
+        working-directory: phone-agent
+        run: |
+          set -euo pipefail
+          APP='.build/derived-data/Build/Products/Release-iphoneos/HongbinAgent.app'
+          test -f "$APP/HongbinAgent"
+          if find "$APP" -type d -name '*.xctest' -print -quit | grep -q .; then
+            echo 'Unexpected XCTest bundle in standalone application'; exit 1
+          fi
+          mkdir -p build/stage/Payload
+          ditto "$APP" build/stage/Payload/HongbinAgent.app
+          python3 - <<'PY'
+          import pathlib, plistlib
+          root = pathlib.Path('build/stage/Payload/HongbinAgent.app')
+          info = root / 'Info.plist'
+          with info.open('rb') as stream:
+              values = plistlib.load(stream)
+          assert values['CFBundleIdentifier'] == 'com.hongbin.agent'
+          values['CFBundleShortVersionString'] = '2.0.2'
+          values['CFBundleVersion'] = '2026122701'
+          values['CFBundleDisplayName'] = 'xxoo 接入助手'
+          values['HONGBINAgentMode'] = 'management'
+          with info.open('wb') as stream:
+              plistlib.dump(values, stream, fmt=plistlib.FMT_XML)
+          assert not list(root.rglob('*.xctest'))
+          assert not list(root.rglob('embedded.mobileprovision'))
+          assert not list(root.rglob('_CodeSignature'))
+          print('Standalone application packaged without a WDA/XCTest bundle or signing credentials.')
+          PY
+          (cd build/stage && zip -qry ../xxoo-agent-management-unsigned.ipa Payload)
+          unzip -t build/xxoo-agent-management-unsigned.ipa
+          shasum -a 256 build/xxoo-agent-management-unsigned.ipa > build/sha256.txt
+          otool -L "$APP/HongbinAgent" > build/app-libraries.txt
+      - name: Upload unsigned application and test evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: xxoo-management-agent-unsigned
+          path: |
+            phone-agent/build/xxoo-agent-management-unsigned.ipa
+            phone-agent/build/sha256.txt
+            phone-agent/build/app-libraries.txt
+            phone-agent/swift-tests.log
+          if-no-files-found: error
+      - name: Upload build failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xxoo-management-agent-build-failure
+          path: |
+            phone-agent/build-standalone.log
+            phone-agent/swift-tests.log
+          if-no-files-found: ignore
