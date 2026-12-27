@@ -1,6 +1,6 @@
 {
-  "source_files": 64,
-  "sha256": "d8c2198e77200ea828d91fca0cfd0bbf0f69b1088362d2d7ecfc12d0e8ac0520",
+  "source_files": 65,
+  "sha256": "a0e7918690e932127e3298c152ea470909e742358da68e801e647cc4c6503e9f",
   "includes_credentials": false,
   "files": [
     {
@@ -9,7 +9,7 @@
     },
     {
       "path": "phone-agent/Sources/HongbinAgentApp/AgentAppModel.swift",
-      "sha256": "4d2d961b54e55ac9382c0c81d0054fbbc6226829278a8ed9dd4f60ff593847bc"
+      "sha256": "8d69136e69b4c69221497c408ee3e4dfdeb035ace09acba70588a66cad43c119"
     },
     {
       "path": "phone-agent/Sources/HongbinAgentApp/AgentRootView.swift",
@@ -65,7 +65,7 @@
     },
     {
       "path": "phone-agent/Sources/HongbinAgentCore/CloudMessageRouter.swift",
-      "sha256": "3892c854469fa0b489c3e173d3f9fead9ec96cf82aaa74e0e9d0db7efd9fbd93"
+      "sha256": "99f88d7a4637d7e7563a2d5889768bbe47dc672243be5f974e4088dbeeffd4cf"
     },
     {
       "path": "phone-agent/Sources/HongbinAgentCore/CloudOperationDispatcher.swift",
@@ -218,6 +218,10 @@
     {
       "path": "phone-agent/Tests/HongbinAgentCoreTests/HBM1AndWDAMediaBridgeTests.swift",
       "sha256": "1ff9a8535e5ab304c71f3db08ad08a8be0850aa34c5e6e2b1bf9a430fe47a91e"
+    },
+    {
+      "path": "phone-agent/Tests/HongbinAgentCoreTests/ManagementCloudRouterTests.swift",
+      "sha256": "589d527e0405c6a3a65d0ceb426ab10f87ba3e11d33f1dd00d5fec20a3c89e05"
     },
     {
       "path": "phone-agent/Tests/HongbinAgentCoreTests/PhotosReceiptProtocolTests.swift",
