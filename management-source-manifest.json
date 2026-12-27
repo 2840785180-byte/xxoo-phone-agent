@@ -1,6 +1,6 @@
 {
   "source_files": 65,
-  "sha256": "a0e7918690e932127e3298c152ea470909e742358da68e801e647cc4c6503e9f",
+  "sha256": "74ac0248f0c884bcfe843226deaf2a837e9845ead59a53e4ac3dfe127291e310",
   "includes_credentials": false,
   "files": [
     {
@@ -9,7 +9,7 @@
     },
     {
       "path": "phone-agent/Sources/HongbinAgentApp/AgentAppModel.swift",
-      "sha256": "8d69136e69b4c69221497c408ee3e4dfdeb035ace09acba70588a66cad43c119"
+      "sha256": "49c11649a575a241db54d26b00253d7e0f0f2e080653651551f1234474738a1e"
     },
     {
       "path": "phone-agent/Sources/HongbinAgentApp/AgentRootView.swift",
